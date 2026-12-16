@@ -41,12 +41,14 @@ else if(erreur != null ){
     return <Text>Erreur</Text>
 }
 function appel(item){
-  let params = [{"na" : item.name}, 
-    {"latItem": item.latitude},
-    {"longItem": item.longitude},
-    {"laPosition":position.latitude},
-    {"longPosition": position.longitude}]
-  router.push({'/carte':params})
+  const params = {
+    nom: item.nom,
+    latItem: item.latitude,
+    longItem: item.longitude,
+    latPosition: position.latitude,
+    longPosition: position.longitude,
+  };
+  router.push({ pathname: "/carte", params: params });
 }
 return(
    <View style={styles.conteneur}>
@@ -64,7 +66,7 @@ return(
 
     <FlatList
       data={filtre}
-      renderItem={({ item }) => <Pressable onPress={(item) =>appel(item)}>
+      renderItem={({ item }) => <Pressable onPress={() =>appel(item)}>
         <Text>{item.nom} Distance :{Math.round(haversine(position,item)) }m </Text></Pressable>}
       keyExtractor={(item) => item.id.toString()}
     />

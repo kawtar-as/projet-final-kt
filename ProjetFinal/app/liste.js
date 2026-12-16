@@ -1,9 +1,10 @@
 import * as Location from "expo-location"
-import {  StyleSheet, FlatList,Text, View,ActivityIndicator } from 'react-native';
+import {  Pressable,StyleSheet, FlatList,Text, View,ActivityIndicator } from 'react-native';
 import { useEffect,useState } from 'react';
 import { commerces } from "../data/commerces";
 import Slider from '@react-native-community/slider';
 import haversine from 'haversine-distance'
+import {router} from 'expo-router'
 // s occup de la position et des commerces 
 export default function Liste(){
 
@@ -11,7 +12,7 @@ const [position,setPosition] = useState(null)
 const [chargement,setChargement] = useState(true)
 const [erreur,setErreur] = useState(null)
 const [rayon,setRayon] = useState(2000)
-
+const [filtre,setFiltre] = useState([]);
 useEffect(()=>{
     async function trouverPosition() {
      const { status } = await Location.requestForegroundPermissionsAsync();
@@ -27,13 +28,26 @@ useEffect(()=>{
     trouverPosition(); }
     ,[]
 )
+useEffect(()=>{
+  
+ if(position !==null ) setFiltre(commerces.filter(commerce =>haversine(position,commerce) <= rayon ))}
+ ,[position,rayon] 
+)
+
 if (chargement){
     return <ActivityIndicator></ActivityIndicator>
 }
 else if(erreur != null ){
     return <Text>Erreur</Text>
 }
-
+function appel(item){
+  let params = [{"na" : item.name}, 
+    {"latItem": item.latitude},
+    {"longItem": item.longitude},
+    {"laPosition":position.latitude},
+    {"longPosition": position.longitude}]
+  router.push({'/carte':params})
+}
 return(
    <View style={styles.conteneur}>
   <Text>Latitude : {position.latitude}</Text>
@@ -49,8 +63,9 @@ return(
     />
 
     <FlatList
-      data={commerces}
-      renderItem={({ item }) => <Text>{item.nom} Distance :{haversine(position,item)} </Text>}
+      data={filtre}
+      renderItem={({ item }) => <Pressable onPress={(item) =>appel(item)}>
+        <Text>{item.nom} Distance :{Math.round(haversine(position,item)) }m </Text></Pressable>}
       keyExtractor={(item) => item.id.toString()}
     />
     
